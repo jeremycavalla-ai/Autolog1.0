@@ -1,0 +1,5 @@
+{
+  "name": "AutoLog - Suivi d'Entretien",
+  "description": "Application de suivi et de prévision de l'entretien de vos véhicules basée sur les préconisations constructeur.",
+  "requestFramePermissions": []
+}
