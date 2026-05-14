@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "A vehicle owned by a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "make": { "type": "string" },
+        "model": { "type": "string" },
+        "year": { "type": "number" },
+        "currentMileage": { "type": "number" },
+        "annualMileage": { "type": "number" },
+        "lastUpdated": { "type": "string" },
+        "lastFrontTireChangeDate": { "type": "string" },
+        "lastFrontTireChangeMileage": { "type": "number" },
+        "lastRearTireChangeDate": { "type": "string" },
+        "lastRearTireChangeMileage": { "type": "number" },
+        "lastBatteryChangeDate": { "type": "string" },
+        "lastInspectionDate": { "type": "string" },
+        "nextInspectionDate": { "type": "string" },
+        "inspectionFaults": { "type": "string" }
+      },
+      "required": ["id", "ownerId", "make", "model", "year", "currentMileage", "annualMileage", "lastUpdated"]
+    },
+    "MaintenanceRecord": {
+      "title": "MaintenanceRecord",
+      "description": "A maintenance record for a specific vehicle",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "date": { "type": "string" },
+        "mileage": { "type": "number" },
+        "cost": { "type": "number" },
+        "notes": { "type": "string" },
+        "customTitle": { "type": "string" }
+      },
+      "required": ["id", "ownerId", "vehicleId", "taskId", "date", "mileage"]
+    },
+    "MaintenanceTask": {
+      "title": "MaintenanceTask",
+      "description": "A generic maintenance task from the schedule",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "intervalKm": { "type": "number" },
+        "intervalMonths": { "type": "number" }
+      },
+      "required": ["id", "ownerId", "vehicleId", "title", "description", "intervalKm", "intervalMonths"]
+    }
+  },
+  "firestore": {
+    "vehicles": {
+      "schema": "Vehicle",
+      "description": "Collection of all vehicles"
+    },
+    "records": {
+      "schema": "MaintenanceRecord",
+      "description": "Collection of all maintenance records"
+    },
+    "tasks": {
+      "schema": "MaintenanceTask",
+      "description": "Collection of all maintenance tasks for all vehicles"
+    }
+  }
+}

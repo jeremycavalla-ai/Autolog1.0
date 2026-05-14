@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Auth helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && data.ownerId == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Vehicle validation
+    function isValidVehicle(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'make', 'model', 'year', 'currentMileage', 'annualMileage', 'lastUpdated'])
+        && data.keys().size() <= 16
+        && data.id is string && data.id.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.make is string && data.make.size() <= 64
+        && data.model is string && data.model.size() <= 64
+        && data.year is number && data.year >= 1886 && data.year <= 2100
+        && data.currentMileage is number && data.currentMileage >= 0
+        && data.annualMileage is number && data.annualMileage >= 0
+        && data.lastUpdated is string;
+    }
+
+    // MaintenanceRecord validation
+    function isValidRecord(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'vehicleId', 'taskId', 'date', 'mileage'])
+        && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.vehicleId is string && data.vehicleId.size() <= 128
+        && data.taskId is string && data.taskId.size() <= 128
+        && data.date is string && data.date.size() <= 64
+        && data.mileage is number && data.mileage >= 0;
+    }
+
+    // MaintenanceTask validation
+    function isValidTask(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'vehicleId', 'title', 'description', 'intervalKm', 'intervalMonths'])
+        && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.vehicleId is string && data.vehicleId.size() <= 128
+        && data.title is string && data.title.size() <= 128
+        && data.description is string && data.description.size() <= 500
+        && data.intervalKm is number && data.intervalKm >= 0
+        && data.intervalMonths is number && data.intervalMonths >= 0;
+    }
+
+    match /vehicles/{vehicleId} {
+      allow get: if isOwner(resource.data);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(vehicleId) && isValidVehicle(request.resource.data);
+      allow update: if isOwner(resource.data) && isValidVehicle(request.resource.data);
+      allow delete: if isOwner(resource.data);
+    }
+
+    match /records/{recordId} {
+      allow get: if isOwner(resource.data);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(recordId) && isValidRecord(request.resource.data)
+        && exists(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId));
+      allow update: if isOwner(resource.data) && isValidRecord(request.resource.data);
+      allow delete: if isOwner(resource.data);
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isOwner(resource.data);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(taskId) && isValidTask(request.resource.data)
+        && exists(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId));
+      allow update: if isOwner(resource.data) && isValidTask(request.resource.data);
+      allow delete: if isOwner(resource.data);
+    }
+  }
+}
